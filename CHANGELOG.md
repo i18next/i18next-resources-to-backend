@@ -1,3 +1,7 @@
+### Unreleased
+
+- fix: a loader that returns a promise of a plain object (`fetch().then((r) => r.json())`, `JSON.parse`) keeps a namespace with a top-level `default` key; since 1.1.2 any object with a `default` was unwrapped, so `{ "default": "…", "notFound": "…" }` became the characters of the string. Only a module from `import()` is unwrapped now, also the namespaces esbuild and Bun build without code splitting and Rollup inlines. Thanks [@adityasinghnx](https://github.com/adityasinghnx) ([#18](https://github.com/i18next/i18next-resources-to-backend/pull/18))
+
 ### 1.3.0
 
 - fix: a loader without a callback calls the i18next callback only once. When that callback threw (for example from a `loaded` listener or the callback of `init` or `loadNamespaces`), it was called a second time with that error, so i18next marked the namespace that had just loaded as failed. The error now reaches your app: thrown from the call that started the load for a loader that returns a value, and an unhandled rejection for a loader that returns a promise, which ends a Node.js process unless you handle `unhandledRejection`. Thanks [@SudeepGowda55](https://github.com/SudeepGowda55) ([#17](https://github.com/i18next/i18next-resources-to-backend/pull/17))
