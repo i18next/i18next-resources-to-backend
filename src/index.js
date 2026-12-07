@@ -24,10 +24,16 @@ const isSafeIdentifier = (v, allowSlash) => {
 }
 
 // `import()` gives a module whose `default` is the file. A plain object (from `fetch().json()` or
-// `JSON.parse`) is the file itself, also when the file has a top-level `default` key. A module is
-// marked as one, or (Babel or TypeScript interop) has the other keys of `default` next to it.
+// `JSON.parse`) is the file itself, also when the file has a top-level `default` key: it is
+// extensible and has only data properties. A module is marked as one, is frozen (Rollup) or has
+// getters (esbuild, Bun), or (Babel or TypeScript interop) has the other keys of `default` next to it.
+const isPlainData = (o) => Object.isExtensible(o) &&
+  Object.keys(o).every((k) => 'value' in Object.getOwnPropertyDescriptor(o, k))
+
 const isModule = (data) => !!data && typeof data.default === 'object' && data.default !== null && (
-  data.__esModule || data[Symbol.toStringTag] === 'Module' ||
+  data.__esModule ||
+  (typeof Symbol !== 'undefined' && data[Symbol.toStringTag] === 'Module') ||
+  !isPlainData(data) ||
   Object.keys(data).every((k) => k === 'default' || data[k] === data.default[k])
 )
 

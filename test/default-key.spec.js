@@ -61,4 +61,20 @@ describe('a module returned by the loader', () => {
     const data = await read(resourcesToBackend(() => Promise.resolve(ns)))
     should(data).equal(json)
   })
+
+  it('is unwrapped for a namespace of getters with another named export (esbuild, Bun)', async () => {
+    const json = { title: 'Error' }
+    const ns = {}
+    Object.defineProperty(ns, 'default', { enumerable: true, get: () => json })
+    Object.defineProperty(ns, 'formats', { enumerable: true, get: () => ['short'] })
+    const data = await read(resourcesToBackend(() => Promise.resolve(ns)))
+    should(data).equal(json)
+  })
+
+  it('is unwrapped for a frozen namespace with another named export (Rollup)', async () => {
+    const json = { title: 'Error' }
+    const ns = Object.freeze({ default: json, formats: ['short'] })
+    const data = await read(resourcesToBackend(() => Promise.resolve(ns)))
+    should(data).equal(json)
+  })
 })
