@@ -23,6 +23,14 @@ const isSafeIdentifier = (v, allowSlash) => {
   return true
 }
 
+// `import()` gives a module whose `default` is the file. A plain object (from `fetch().json()` or
+// `JSON.parse`) is the file itself, also when the file has a top-level `default` key. A module is
+// marked as one, or (Babel or TypeScript interop) has the other keys of `default` next to it.
+const isModule = (data) => !!data && typeof data.default === 'object' && data.default !== null && (
+  data.__esModule || data[Symbol.toStringTag] === 'Module' ||
+  Object.keys(data).every((k) => k === 'default' || data[k] === data.default[k])
+)
+
 const resourcesToBackend = (res) => ({
   type: 'backend',
   // i18next >= 26.7 calls read with a callback instead of guessing that from the number of parameters
@@ -44,7 +52,7 @@ const resourcesToBackend = (res) => ({
         // outside the try and not with .catch(): an error thrown by the callback must not call it a second time
         if (r && typeof r.then === 'function') {
           // promise
-          r.then((data) => callback(null, (data && data.default) || data), callback)
+          r.then((data) => callback(null, isModule(data) ? data.default : data), callback)
         } else {
           // sync
           callback(null, r)
