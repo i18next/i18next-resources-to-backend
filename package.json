@@ -81,7 +81,7 @@
     "eslint-plugin-standard": "^5.0.0",
     "i18next": "^23.7.1",
     "i18next-chained-backend": "^4.6.2",
-    "mocha": "^10.2.0",
+    "mocha": "^11.7.5",
     "rollup": "^4.3.0",
     "should": "^13.2.3",
     "sinon": "^17.0.1",
