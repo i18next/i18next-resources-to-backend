@@ -1,4 +1,4 @@
-### Unreleased
+### 1.3.1
 
 - fix: a loader that returns a promise of a plain object (`fetch().then((r) => r.json())`, `JSON.parse`) keeps a namespace with a top-level `default` key; since 1.1.2 any object with a `default` was unwrapped, so `{ "default": "…", "notFound": "…" }` became the characters of the string. Only a module from `import()` is unwrapped now, also the namespaces esbuild and Bun build without code splitting and Rollup inlines. Thanks [@adityasinghnx](https://github.com/adityasinghnx) ([#18](https://github.com/i18next/i18next-resources-to-backend/pull/18))
 
